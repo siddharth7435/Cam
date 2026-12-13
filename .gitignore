@@ -1,0 +1,46 @@
+# --- Android / Gradle build output -------------------------------------------------
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+build/
+.gradle/
+local.properties
+captures/
+*.iml
+.cxx/
+.externalNativeBuild/
+
+# --- IDE ---------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+
+# --- Signing material: NEVER commit ------------------------------------------------
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# --- Secrets -----------------------------------------------------------------------
+.env
+*.env.local
+secrets.properties
+
+# --- OS -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# --- Evidence (kept in Drive, not in Git unless small and required) -----------------
+evidence/raw/
+evidence/large/
+*.dng
+*.raw
+*.yuv
+
+# --- Python tooling ----------------------------------------------------------------
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

@@ -1,0 +1,71 @@
+AETHER
+Copyright 2026 The AETHER Project
+
+This product includes or references work by third parties. Attribution and licence terms are recorded
+below. Nothing in this file grants rights beyond the licences named.
+
+--------------------------------------------------------------------------------
+1. Android platform and AndroidX / Jetpack (Apache License 2.0)
+--------------------------------------------------------------------------------
+Camera2, MediaStore, Jetpack Compose and other AndroidX libraries are used under the Apache License,
+Version 2.0. See https://source.android.com/setup/start/licenses and
+https://www.apache.org/licenses/LICENSE-2.0.
+
+--------------------------------------------------------------------------------
+2. Nona — reference research only (MIT License)
+--------------------------------------------------------------------------------
+Project: "Nona: a 108MP camera app for the Redmi Note 10 Pro Max"
+Author:  Abhiram Jayasankar
+Source:  https://github.com/AbhiramJayasankar/redmi-note-10-pro-max-108mp-camera
+Licence: MIT (Copyright (c) 2026 Abhiram Jayasankar)
+
+Status in AETHER: AETHER has NOT vendored, copied or linked Nona source code. Nona is used as an
+independently published research source and its findings are audited in docs/nona/NONA_AUDIT.md.
+If a future change adapts Nona code (rather than reimplementing a technique), the MIT copyright
+notice and permission notice must be reproduced in this NOTICE file and in the adapted source file.
+
+MIT License text (as published by the Nona project):
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+--------------------------------------------------------------------------------
+3. OpenCV (Apache License 2.0, OpenCV 4.5.0 and later)
+--------------------------------------------------------------------------------
+If OpenCV is adopted for alignment/stacking (pending the decision in docs/decisions/0002), OpenCV
+4.5.0+ is licensed under Apache-2.0. See https://opencv.org/license/.
+
+--------------------------------------------------------------------------------
+4. libjpeg-turbo (IJG / BSD-style, zlib-style, and BSD-3-Clause components)
+--------------------------------------------------------------------------------
+Planned dependency for memory-bounded JPEG encoding. Licence texts must be shipped with the APK when
+the dependency is added: https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/LICENSE.md
+
+--------------------------------------------------------------------------------
+5. libyuv (BSD-3-Clause)
+--------------------------------------------------------------------------------
+Planned dependency for YUV colour conversion and scaling:
+https://chromium.googlesource.com/libyuv/libyuv/+/refs/heads/main/LICENSE
+
+--------------------------------------------------------------------------------
+6. Research citations
+--------------------------------------------------------------------------------
+External sources used for research are listed in docs/CITATIONS.md. They are referenced, not
+redistributed. Third-party photographs or charts reproduced for testing must be either original,
+public domain, or clearly licensed; the test-chart plan in docs/TEST_STRATEGY.md assumes
+owner-printed original charts or public-domain targets.
