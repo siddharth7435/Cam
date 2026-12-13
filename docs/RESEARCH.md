@@ -358,7 +358,7 @@ The main camera is 26 mm equivalent [C14, B]. Using a 12 000 × 9 000 frame:
 | 3× on a binned frame | upscale of a 1 333 × 1 000 crop | 78 mm | Interpolated; must be labelled |
 | 4–6× | multi-frame super-resolution on 12 MP binned frames | 104–156 mm | **Computational**, quality-limited; plausibly some real gain up to ~2× linear beyond binned |
 | 8×+ | crop + upscale (+ optional SR) | ≥208 mm | **Magnification**, no new optical information |
-| "Space Zoom" up to 200× | tiny crop + upscale | 5 200 mm nominal | **Experimental digital magnification.** At 200× the horizon­tal field is ≈0.36°; the crop is a few hundred pixels wide fed to a 12 MP grid. Must be visibly labelled "digital", never sold as detail |
+| "Space Zoom" up to 200× | tiny crop + upscale | 5 200 mm nominal | **Experimental digital magnification.** At 200× the horizontal field is ≈0.35°, i.e. a **20-pixel-wide crop** of the 4 000 px binned frame (60 px of the 12 000 px remosaiced frame), magnified into a 4 000 px output. No new information is created. Must be visibly labelled "digital", never sold as detail |
 
 **Physics ceiling, stated once:** with a 2.55 µm diffraction spot on a 2.1 µm binned grid, the binned
 image is already near the lens limit. Super-resolution can recover a modest factor (typically ≤2×

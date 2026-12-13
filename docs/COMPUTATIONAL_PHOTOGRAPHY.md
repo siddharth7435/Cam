@@ -156,9 +156,11 @@ visible maze artefacts at 100 %; measured noise/detail better than the ISP's YUV
 *experimental viewfinder magnification* with an explicit note; the captured file is the largest honest
 crop (e.g. 12 MP or 3 MP), never a 12 MP grid of invented pixels.
 
-**Why the ceiling exists, numerically:** at 26 mm equivalent, 200× corresponds to ≈0.36° horizontal
-field. A 12 MP output would map ~3 sensor-binned pixels per output pixel — pure magnification. Even a
-perfect SR algorithm with infinite frames cannot exceed the lens cutoff, which is around the 3× crop.
+**Why the ceiling exists, numerically:** at 26 mm equivalent, the 1× horizontal field is ≈69°; at
+200× it is ≈0.35°. A 4 000 px-wide output then represents a **20-px-wide crop** of the binned 12 MP
+frame (60 px from a 12 000 px remosaiced frame) — 200 output pixels per input pixel, i.e. pure
+magnification. Even a perfect SR algorithm with infinite frames cannot exceed the lens cutoff, which
+is around the 3× crop.
 
 ## 9. What we will not build
 
