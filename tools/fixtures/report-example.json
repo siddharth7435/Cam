@@ -1,0 +1,128 @@
+{
+  "schema": "aether.diagnose/v1",
+  "purpose": "SYNTHETIC EXAMPLE for schema validation tests. This is NOT device evidence and must never be cited as a measurement.",
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "app": { "versionName": "0.1.0", "versionCode": 1 },
+  "device": {
+    "manufacturer": "Xiaomi",
+    "model": "M2101K6I",
+    "device": "sweetin",
+    "fingerprint": "Xiaomi/sweetin/sweet:13/TKQ1.000000.001/EXAMPLE:user/release-keys",
+    "display": "TKQ1.000000.001 example",
+    "sdkInt": 33,
+    "securityPatch": "2023-01-01",
+    "memoryClassMb": 256,
+    "largeMemoryClassMb": 512,
+    "totalRamMb": 5824,
+    "isLowRamDevice": false
+  },
+  "cameras": [
+    {
+      "id": "0",
+      "facing": "BACK",
+      "hardwareLevel": "LEVEL_3",
+      "physicalIds": [],
+      "capabilities": ["BACKWARD_COMPATIBLE", "MANUAL_SENSOR", "RAW", "BURST_CAPTURE"],
+      "sensor": {
+        "pixelArray": [12000, 9000],
+        "activeArray": [12000, 9000],
+        "physicalSizeMm": [8.4, 6.3],
+        "binningFactor": [3, 3],
+        "orientation": 90
+      },
+      "lenses": [{ "focalLengthMm": 4.71, "aperture": 1.9 }],
+      "streams": {
+        "RAW_SENSOR": [[4000, 3000]],
+        "YUV_420_888": [[4000, 3000], [1920, 1080]],
+        "JPEG": [[4000, 3000]]
+      },
+      "vendorKeys": { "xiaomi.remosaic.detected": "ABSENT" }
+    }
+  ],
+  "probes": [
+    {
+      "id": "D-01",
+      "title": "Device identity",
+      "status": "PASS",
+      "durationMs": 4,
+      "detail": "identity recorded",
+      "metrics": { "totalRamMb": 5824, "cores": 8 },
+      "artefacts": []
+    },
+    {
+      "id": "D-23",
+      "title": "Maximum-resolution and remosaic reprocessing",
+      "status": "PASS",
+      "durationMs": 9,
+      "detail": "capability flags read from CameraCharacteristics",
+      "metrics": {
+        "ultraHighResolutionCapable": false,
+        "remosaicReprocessingCapable": false,
+        "binningFactor": [3, 3],
+        "maxResolutionMapPresent": false
+      },
+      "artefacts": ["artefacts/chars-cam0.json"]
+    },
+    {
+      "id": "D-31",
+      "title": "108 MP YUV session matrix",
+      "status": "SKIPPED",
+      "durationMs": 0,
+      "detail": "not run: example fixture, no device attached",
+      "metrics": {},
+      "artefacts": []
+    }
+  ],
+  "captures": [
+    {
+      "id": "example-real",
+      "width": 12000,
+      "height": 9000,
+      "format": "YUV_420_888",
+      "iso": 100,
+      "exposureNs": 20000000,
+      "aecLux": 224.5,
+      "remosaicFlag": 1,
+      "rollingShutterSkewNs": 125000000,
+      "frameDurationNs": 200000000,
+      "bytes": 162000000,
+      "signals": {
+        "noiseSigma": 0.71,
+        "acf1": 0.05,
+        "acf3": 0.07,
+        "acf6": 0.02,
+        "blockResidual": 0.81,
+        "zeroBuffer": false
+      },
+      "verdict": "REAL"
+    },
+    {
+      "id": "example-upscaled",
+      "width": 12000,
+      "height": 9000,
+      "format": "YUV_420_888",
+      "iso": 640,
+      "exposureNs": 33333333,
+      "aecLux": 318.0,
+      "remosaicFlag": 0,
+      "rollingShutterSkewNs": 20790000,
+      "frameDurationNs": 33333333,
+      "bytes": 162000000,
+      "signals": {
+        "noiseSigma": 0.73,
+        "acf1": 0.45,
+        "acf3": 0.52,
+        "acf6": 0.30,
+        "blockResidual": 0.02,
+        "zeroBuffer": false
+      },
+      "verdict": "UPSCALED"
+    }
+  ],
+  "environment": {
+    "thermalStatusStart": "NONE",
+    "thermalStatusEnd": "NONE",
+    "freeStorageMb": 20480,
+    "durationMs": 13000
+  }
+}
