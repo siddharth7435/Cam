@@ -44,3 +44,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# Generated evidence packs (regenerate; the canonical source is the repo)
+docs/evidence/*.zip
