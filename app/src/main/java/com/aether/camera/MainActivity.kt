@@ -34,7 +34,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
-import androidx.camera.camera2.interop.cameraId
+import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.core.CameraFilter
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraInfo
@@ -610,6 +610,16 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
     }
 
+    /** Camera2 ID for a CameraX CameraInfo (CameraX 1.5 API), or null if unavailable. */
+    @OptIn(ExperimentalCamera2Interop::class)
+    private fun xCameraId(info: CameraInfo): String? {
+        return try {
+            Camera2CameraInfo.from(info).cameraId
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun currentLens(): LensInfo? = candidates.getOrNull(lensIdx)
 
     private fun mainIndex(): Int {
@@ -651,7 +661,7 @@ class MainActivity : AppCompatActivity() {
                 val provider = future.get()
                 cameraProvider = provider
                 allLenses = CameraCapabilities.probe(this)
-                val xIds = provider.availableCameraInfos.map { it.cameraId }.toSet()
+                val xIds = provider.availableCameraInfos.mapNotNull { xCameraId(it) }.toSet()
                 var pool = allLenses.filter { it.cameraId in xIds }
                 if (pool.isEmpty()) pool = allLenses
                 val physical = pool.filter { !it.isLogical }
@@ -731,7 +741,7 @@ class MainActivity : AppCompatActivity() {
         currentRawFormat = null
         rawReason = ""
         if (mode == Mode.PRO && manual.rawEnabled) {
-            val info = provider.availableCameraInfos.firstOrNull { it.cameraId == lens.cameraId }
+            val info = provider.availableCameraInfos.firstOrNull { xCameraId(it) == lens.cameraId }
             if (info == null) {
                 rawReason = "camera info unavailable"
             } else {
@@ -788,10 +798,10 @@ class MainActivity : AppCompatActivity() {
             applyInteropTo(captureBuilder)
         }
 
-        val hasXInfo = provider.availableCameraInfos.any { it.cameraId == lens.cameraId }
+        val hasXInfo = provider.availableCameraInfos.any { xCameraId(it) == lens.cameraId }
         val lensCameraFilter = object : CameraFilter {
             override fun filter(cameraInfos: MutableList<CameraInfo>): MutableList<CameraInfo> {
-                return cameraInfos.filter { it.cameraId == lens.cameraId }.toMutableList()
+                return cameraInfos.filter { xCameraId(it) == lens.cameraId }.toMutableList()
             }
         }
         val selector = if (hasXInfo) {
