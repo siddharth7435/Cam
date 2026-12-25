@@ -34,7 +34,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
-import androidx.camera.camera2.interop.getCameraId
+import androidx.camera.camera2.interop.cameraId
 import androidx.camera.core.CameraFilter
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraInfo
@@ -651,7 +651,7 @@ class MainActivity : AppCompatActivity() {
                 val provider = future.get()
                 cameraProvider = provider
                 allLenses = CameraCapabilities.probe(this)
-                val xIds = provider.availableCameraInfos.map { it.getCameraId() }.toSet()
+                val xIds = provider.availableCameraInfos.map { it.cameraId }.toSet()
                 var pool = allLenses.filter { it.cameraId in xIds }
                 if (pool.isEmpty()) pool = allLenses
                 val physical = pool.filter { !it.isLogical }
@@ -731,7 +731,7 @@ class MainActivity : AppCompatActivity() {
         currentRawFormat = null
         rawReason = ""
         if (mode == Mode.PRO && manual.rawEnabled) {
-            val info = provider.availableCameraInfos.firstOrNull { it.getCameraId() == lens.cameraId }
+            val info = provider.availableCameraInfos.firstOrNull { it.cameraId == lens.cameraId }
             if (info == null) {
                 rawReason = "camera info unavailable"
             } else {
@@ -777,7 +777,7 @@ class MainActivity : AppCompatActivity() {
         val recorder = Recorder.Builder()
             .setQualitySelector(QualitySelector.from(Quality.UHD))
             .build()
-        val videoUseCase = VideoCapture.withOutput(recorder).build()
+        val videoUseCase = VideoCapture.withOutput(recorder)
 
         // Manual Camera2 interop (only values the HAL actually supports).
         val hasManual = lens.manualSensor &&
@@ -788,10 +788,10 @@ class MainActivity : AppCompatActivity() {
             applyInteropTo(captureBuilder)
         }
 
-        val hasXInfo = provider.availableCameraInfos.any { it.getCameraId() == lens.cameraId }
+        val hasXInfo = provider.availableCameraInfos.any { it.cameraId == lens.cameraId }
         val lensCameraFilter = object : CameraFilter {
             override fun filter(cameraInfos: MutableList<CameraInfo>): MutableList<CameraInfo> {
-                return cameraInfos.filter { it.getCameraId() == lens.cameraId }.toMutableList()
+                return cameraInfos.filter { it.cameraId == lens.cameraId }.toMutableList()
             }
         }
         val selector = if (hasXInfo) {
@@ -829,7 +829,7 @@ class MainActivity : AppCompatActivity() {
                     Recorder.Builder()
                         .setQualitySelector(QualitySelector.from(Quality.FHD))
                         .build()
-                ).build()
+                )
                 val preview2 = Preview.Builder().setTargetRotation(rotation).build()
                 preview2.setSurfaceProvider(previewView.surfaceProvider)
                 val bound = provider.bindToLifecycle(

@@ -9,7 +9,7 @@ import android.view.View
 /** Live luminance histogram fed by the analysis stream (Pro mode). */
 class HistogramView(context: Context) : View(context) {
     @Volatile private var bins: IntArray = IntArray(32)
-    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99000000 }
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99000000.toInt() }
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6F5F2EA.toInt() }
     private val clipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6E84848.toInt() }
 
