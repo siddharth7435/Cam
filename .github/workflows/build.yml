@@ -71,6 +71,13 @@ jobs:
           path: dbg/
           if-no-files-found: ignore
 
+      - name: Report build log excerpt as commit comment
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/ci_log_comment.py dbg/gradle.log ASSEMBLE
+
       - name: Rename APK with version + commit
         run: |
           mkdir -p dist
