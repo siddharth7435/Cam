@@ -28,11 +28,13 @@ def main() -> int:
     text = path.read_text(errors="replace") if path.exists() else "(log file missing)"
     lines = text.splitlines()
 
-    if "BUILD SUCCESSFUL" in text:
-        body = f"AETHER CI [{label}] sha {sha[:7]}: **BUILD SUCCESSFUL**"
+    if "BUILD SUCCESSFUL" in text or "SMOKE_OK" in text:
+        body = f"AETHER CI [{label}] sha {sha[:7]}: **OK**"
     else:
-        markers = ("e: ", "error:", "FAILED", "Execution failed",
-                   "What went wrong", "Unresolved reference", "Caused by:")
+        markers = ("e: ", "error:", "error ", "FAILED", "Execution failed",
+                   "What went wrong", "Unresolved reference", "Caused by:",
+                   "FATAL EXCEPTION", "AndroidRuntime", "SMOKE_FAIL",
+                   "APP PROCESS NOT RUNNING")
         errors = [l for l in lines if any(m in l for m in markers)]
         excerpt = "\n".join(errors[:140]) if errors else "\n".join(lines[-50:])
         tail = "\n".join(lines[-35:])
