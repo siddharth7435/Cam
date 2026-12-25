@@ -146,35 +146,44 @@ jobs:
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
 
-      - name: Create AVD and boot emulator
+      - name: Boot emulator, install APK, launch AETHER
         run: |
+          set +e
           set -x
           echo "no" | avdmanager create avd -n aether -k "system-images;android-35;google_apis;x86_64"
           nohup emulator -avd aether -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -camera-back emulated -camera-front emulated > emulator.log 2>&1 &
-          adb wait-for-device
-          for i in $(seq 1 90); do
+          EMU_PID=$!
+          timeout 240 adb wait-for-device || true
+          BOOT=""
+          for i in $(seq 1 60); do
             BOOT=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             echo "boot_completed=$BOOT attempt=$i"
             [ "$BOOT" = "1" ] && break
             sleep 10
           done
           adb shell input keyevent 82 || true
-          adb devices
-
-      - name: Install APK and launch AETHER
-        run: |
-          adb install dist/*.apk
-          adb shell am start -W -n com.aether.camera/.MainActivity || true
+          adb devices >> smoke-logcat.txt 2>&1 || true
+          if [ "$BOOT" != "1" ]; then
+            echo "EMULATOR BOOT TIMEOUT" >> smoke-logcat.txt
+            echo "SMOKE_FAIL emulator boot timeout" >> smoke-logcat.txt
+            tail -n 120 emulator.log >> smoke-logcat.txt 2>&1 || true
+            kill $EMU_PID 2>/dev/null || true
+            exit 1
+          fi
+          adb install dist/*.apk >> smoke-logcat.txt 2>&1 || true
+          adb shell am start -W -n com.aether.camera/.MainActivity >> smoke-logcat.txt 2>&1 || true
           sleep 10
           PID=$(adb shell pidof com.aether.camera || true)
-          echo "app pid: $PID"
-          adb logcat -d > smoke-logcat.txt 2>&1 || true
+          echo "app pid: $PID" >> smoke-logcat.txt
+          adb logcat -d >> smoke-logcat.txt 2>&1 || true
           if [ -z "$PID" ]; then
             echo "APP PROCESS NOT RUNNING" >> smoke-logcat.txt
             echo "SMOKE_FAIL" >> smoke-logcat.txt
+            kill $EMU_PID 2>/dev/null || true
             exit 1
           fi
           echo "SMOKE_OK pid=$PID" >> smoke-logcat.txt
+          kill $EMU_PID 2>/dev/null || true
 
       - name: Upload smoke logcat
         if: always()
@@ -192,4 +201,6 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/ci_log_comment.py smoke-logcat.txt SMOKE
+        run: |
+          cat emulator.log >> smoke-logcat.txt 2>/dev/null || true
+          python3 .github/scripts/ci_log_comment.py smoke-logcat.txt SMOKE
