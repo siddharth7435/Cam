@@ -15,17 +15,27 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK platforms
+      - name: Install Android SDK platform 35
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          set -x
+          mkdir -p dbg
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK" | tee dbg/sdk-env.log
+          ls "$SDK" 2>&1 | tee -a dbg/sdk-env.log || true
+          ls "$SDK/platforms" 2>&1 | tee -a dbg/sdk-env.log || true
+          SDKMANAGER="$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")"
+          echo "sdkmanager=$SDKMANAGER" | tee -a dbg/sdk-env.log
+          "$SDKMANAGER" --version 2>&1 | tee -a dbg/sdk-env.log || true
+          yes | "$SDKMANAGER" --licenses > dbg/licenses.log 2>&1 || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools" 2>&1 | tee dbg/sdkmanager.log
+          ls "$SDK/platforms" | tee dbg/platforms.log
+          echo "sdk.dir=$SDK" > local.properties
+          cat local.properties
 
       - name: Install Gradle 8.9 (fallback wrapper generation only)
         uses: gradle/actions/setup-gradle@v4
@@ -40,11 +50,24 @@ jobs:
           ls -la gradlew gradle/wrapper/
 
       - name: Assemble debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee dbg/gradle.log
 
       - name: Lint check (non-blocking report)
         continue-on-error: true
-        run: ./gradlew lintDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew lintDebug 2>&1 | tee dbg/lint.log || true
+
+      - name: Upload debug logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-debug-logs
+          path: dbg/
+          if-no-files-found: ignore
 
       - name: Rename APK with version + commit
         run: |
