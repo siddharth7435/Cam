@@ -1,0 +1,5 @@
+AETHER 1.0.0-debug
+Commit: b897f47
+Branch: arena/506736ed-cam
+GitHub Actions run: 51824322492
+File: AETHER-1.0.0-debug-b897f47.apk
