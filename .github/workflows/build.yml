@@ -153,13 +153,43 @@ jobs:
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           AVD="$SDK/cmdline-tools/latest/bin/avdmanager"
           EMU="$SDK/emulator/emulator"
-          mkdir -p "$HOME/.android/avd"
-          "$AVD" create avd -n aether -k "system-images;android-35;google_apis;x86_64" --device pixel_6 --force 2>&1 | tee avd-create.log
-          "$EMU" -list-avds 2>&1 | tee -a avd-create.log || true
+          mkdir -p "$HOME/.android/avd/aether.avd"
+          ls "$SDK/system-images/android-35/google_apis/x86_64/" > avd-create.log 2>&1 || true
+          cat > "$HOME/.android/avd/aether.ini" <<AVDEOF
+          avd.ini.encoding=UTF-8
+          path=$HOME/.android/avd/aether.avd
+          path.rel=avd/aether.avd
+          target=android-35
+          AVDEOF
+          cat > "$HOME/.android/avd/aether.avd/config.ini" <<AVDEOF
+          AvdId=aether
+          abi.type=x86_64
+          avd.ini.displayname=aether
+          disk.dataPartition.size=6G
+          fastboot.forceFastBoot=no
+          hw.cpu.arch=x86_64
+          hw.cpu.ncore=2
+          hw.device.manufacturer=Google
+          hw.device.name=pixel_6
+          hw.lcd.density=420
+          hw.lcd.height=2400
+          hw.lcd.width=1080
+          hw.ramSize=3072
+          image.sysdir.1=system-images/android-35/google_apis/x86_64/
+          runtime.network.latency=none
+          runtime.network.speed=full
+          sdcard.size=512M
+          skin.dynamic=yes
+          skin.name=1080x2400
+          tag.display=Google APIs
+          tag.id=google_apis
+          vm.heapSize=512
+          AVDEOF
+          "$EMU" -list-avds >> avd-create.log 2>&1 || true
           if ! "$EMU" -list-avds 2>/dev/null | grep -qx aether; then
-            echo "AVD CREATE FAILED" >> smoke-logcat.txt
+            echo "AVD CONFIG FAILED" >> smoke-logcat.txt
             cat avd-create.log >> smoke-logcat.txt 2>&1 || true
-            echo "SMOKE_FAIL avd create failed" >> smoke-logcat.txt
+            echo "SMOKE_FAIL avd config failed" >> smoke-logcat.txt
             exit 1
           fi
           nohup "$EMU" -avd aether -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -camera-back emulated -camera-front emulated > emulator.log 2>&1 &

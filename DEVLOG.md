@@ -114,3 +114,8 @@ brace-balance verified). Lesson recorded: never parallel-edit one file.
 1. Install APK from Drive `AETHER/APK Releases/`
 2. Screenshot the INFO capability probe (settles 108MP/RAW/manual reality)
 3. Work through the checklist in HARDWARE_REPORT.md
+- Attempt 3 (51821760996): `--device pixel_6` + `-list-avds` verification
+  caught `avdmanager create` still dying mid-initialisation (log ends at
+  ABI selection). Build job green again (4th consecutive).
+- Attempt 4: abandons avdmanager CLI — writes aether.ini/config.ini
+  directly (deterministic), verifies with `-list-avds`, fail-fast logging.
