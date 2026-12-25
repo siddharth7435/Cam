@@ -119,3 +119,6 @@ brace-balance verified). Lesson recorded: never parallel-edit one file.
   ABI selection). Build job green again (4th consecutive).
 - Attempt 4: abandons avdmanager CLI — writes aether.ini/config.ini
   directly (deterministic), verifies with `-list-avds`, fail-fast logging.
+- Attempt 4 (51823062286, d172478): **SMOKE OK** — manual AVD config
+  worked; APK installed on API-35 emulator, MainActivity launched,
+  process alive after 10 s. First end-to-end runtime evidence.

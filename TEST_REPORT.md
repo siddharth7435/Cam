@@ -61,3 +61,14 @@ the 10-minute owner verification path.
   emulator's API 35.
 - Processing quality (noise/drag) has no ground-truth captures to
   evaluate against until the owner shoots comparison frames.
+
+## Update — emulator smoke PASSED (attempt 4, run 51823062286)
+
+Manual AVD config (writing aether.ini/config.ini directly, verified via
+`-list-avds`) fixed the boot path. The emulator booted, `adb install`
+succeeded, `MainActivity` launched via `am start -W`, and the app
+process (`pidof com.aether.camera`) was alive 10 s later. This is real
+runtime evidence for: installability, permission-flow entry, and
+CameraX initialisation against the emulator's virtual camera.
+It does **not** validate Redmi HAL behaviour (real 108 MP sizes, manual
+sensor ranges, thermals) — that remains the owner's on-device checklist.
