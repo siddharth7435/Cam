@@ -26,8 +26,8 @@ Status legend:
 | Save to DCIM/Camera, EXIF provenance | ✅ | IS_PENDING writes; mode/frames/zoom honesty in UserComment |
 | In-app gallery grid + viewer (EXIF info, open/share) | ✅ | Last 60 captures; originals never modified |
 | Capability INFO dialog (live HAL probe) | ✅ | The on-device verification tool |
-| GitHub Actions APK build + emulator smoke | ✅ | Workflow in repo; results in DEVLOG |
-| Google Drive APK publication | ⏳ | After first green CI build |
+| GitHub Actions APK build + emulator smoke | ◐ | Build ✅ green repeatedly (run 51815785929 first success). Smoke: attempts 1-2 failed on runner emulator infrastructure (see TEST_REPORT.md), attempt 3 with diagnosed fix in progress |
+| Google Drive APK publication | ✅ | APK Releases/AETHER-1.0.0-debug-e106886.apk (verified); docs in Documentation/ |
 | GPU-accelerated processing (Vulkan/GL) | ⏳ | v1 is CPU streaming; bounded working res keeps it safe |
 | Super-resolution multi-frame | ⏳ | Research item; not claimed in v1 |
 | Portrait mode / panorama | ⏳ | Cut by strict-core decision (Q2) |

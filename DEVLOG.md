@@ -60,3 +60,57 @@ mode; the smart fallback engages per-shot in low light.
 2. Emulator smoke results → fix launch/runtime issues
 3. Publish verified APK to Google Drive `PROJECT AETHER/builds/`
 4. Owner on-device verification (INFO probe screenshot settles 108MP/RAW/manual reality)
+
+## 2026-12-25 (later) — Green builds, APK publication, smoke-test diagnosis
+
+### CI iterations to first green build
+Build failures were diagnosed through a commit-comment log channel
+(`.github/scripts/ci_log_comment.py`) because Actions log/artifact
+downloads are unreachable from the sandbox. Corrections required by the
+real CameraX 1.5.1 API surface (docs describe newer releases):
+- `setJpegQuality()` (not `setJpegCompressionQuality`)
+- Camera2 ID via `Camera2CameraInfo.from(info).cameraId` (the
+  `CameraInfo.cameraId` extension property is CameraX 1.7+)
+- `VideoCapture.withOutput(recorder)` already returns the use case
+- `VideoRecordEvent.Finalize.hasError()` method; `error` is an Int code,
+  cause is separate (`cause`)
+- EXIF ISO tag: platform constant `TAG_PHOTOGRAPHIC_SENSITIVITY` does not
+  exist — literal `"PhotographicSensitivity"` used
+- Hex color literals above `0x7FFFFFFF` are `Long` in Kotlin — `.toInt()`
+Also repaired a self-inflicted MainActivity.kt corruption (parallel
+same-file edits spliced the tail; truncated + re-patched sequentially,
+brace-balance verified). Lesson recorded: never parallel-edit one file.
+
+- Run 51815785929 (933e6f9): **BUILD SUCCESSFUL** — first green APK.
+- Runs 51816247207 / 51819300394: assemble green again; APKs published.
+
+### Publication
+- Each green build pushes the APK to orphan branch `releases-apk` via git
+  (artifact downloads are blocked from the sandbox; git transport works).
+- Google Drive `AETHER/APK Releases/AETHER-1.0.0-debug-e106886.apk`
+  (4,715,631 bytes; zip integrity verified; classes.dex present).
+- Drive `AETHER/Documentation/`: README.md, HARDWARE_REPORT.md,
+  FEATURES.md, DEVLOG.md, TEST_REPORT.md.
+
+### Emulator smoke — infrastructure diagnosis (no app code implicated)
+- Attempt 1 (51816247207): split-step design — background emulator died
+  between steps, `adb wait-for-device` hung, job cancelled at 30 min.
+- Attempt 2 (51819300394): single-step design captured the real cause in
+  emulator.log: `Unknown AVD name [aether]` — `avdmanager create` had
+  failed silently at its interactive hardware-profile prompt. The APK was
+  never installed, so the app was never exercised.
+- Attempt 3: `--device pixel_6`, full binary paths, `-list-avds`
+  verification with fail-fast logging into the smoke log.
+
+### Milestone status
+- MARK I Foundation: ✅ compile-verified in CI (on-device pending)
+- MARK II Camera engine: ✅ implemented (108MP path, manual, RAW gating, stacks)
+- MARK III Computational: ✅ merge engine implemented; on-device tuning pending
+- MARK IV Premium interface: ✅ implemented
+- MARK V Performance/compat: ◐ bounded-memory design; thermal behaviour needs device
+- MARK VI QA/release: ◐ release APK built + published; physical QA = owner checklist
+
+### Owner next steps (physical Redmi Note 10 Pro Max, ~10 minutes)
+1. Install APK from Drive `AETHER/APK Releases/`
+2. Screenshot the INFO capability probe (settles 108MP/RAW/manual reality)
+3. Work through the checklist in HARDWARE_REPORT.md
