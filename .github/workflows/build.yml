@@ -1,0 +1,93 @@
+name: Build AETHER APK
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Assemble debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platforms
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Install Gradle 8.9 (fallback wrapper generation only)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Create wrapper if absent
+        run: |
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.9 --distribution-type bin
+          fi
+          ls -la gradlew gradle/wrapper/
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Lint check (non-blocking report)
+        continue-on-error: true
+        run: ./gradlew lintDebug --stacktrace
+
+      - name: Rename APK with version + commit
+        run: |
+          mkdir -p dist
+          SHA=$(git rev-parse --short HEAD)
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/AETHER-1.0.0-debug-$SHA.apk"
+          ls -lh dist/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+  smoke:
+    name: Emulator smoke test (install + launch)
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: aether-apk
+          path: dist
+
+      - name: Launch on emulator and check for crashes
+        uses: reactivecircus/android-emulator-action@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install dist/*.apk
+            adb shell am start -W -n com.aether.camera/.MainActivity || true
+            sleep 8
+            PID=$(adb shell pidof com.aether.camera || true)
+            echo "app pid: $PID"
+            adb logcat -d | tail -n 300 > smoke-logcat.txt || true
+            if [ -z "$PID" ]; then echo "APP PROCESS NOT RUNNING"; exit 1; fi
+            echo "SMOKE OK: app process alive"
