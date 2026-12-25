@@ -300,7 +300,7 @@ class ViewerActivity : AppCompatActivity() {
             contentResolver.openInputStream(uri)?.use { input ->
                 val exif = ExifInterface(input)
                 val exposure = exif.getAttribute(ExifInterface.TAG_EXPOSURE_TIME)
-                val iso = exif.getAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY)
+                val iso = exif.getAttribute("PhotographicSensitivity")
                     ?: exif.getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS)
                 val focal = exif.getAttribute(ExifInterface.TAG_FOCAL_LENGTH)
                 val fnum = exif.getAttribute(ExifInterface.TAG_F_NUMBER)

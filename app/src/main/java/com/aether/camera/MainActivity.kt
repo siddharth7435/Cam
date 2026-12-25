@@ -34,7 +34,10 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
+import androidx.camera.camera2.interop.getCameraId
+import androidx.camera.core.CameraFilter
 import androidx.camera.core.Camera
+import androidx.camera.core.CameraInfo
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
@@ -226,7 +229,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun styleChip(tv: TextView, selected: Boolean) {
-        tv.background = roundedBg(if (selected) 0xFFF5F2EA.toInt() else 0x80000000, 16f)
+        tv.background = roundedBg(if (selected) 0xFFF5F2EA.toInt() else 0x80000000.toInt(), 16f)
         tv.setTextColor(if (selected) Color.BLACK else 0xFFF5F2EA.toInt())
     }
 
@@ -366,7 +369,7 @@ class MainActivity : AppCompatActivity() {
         processingText = TextView(this).apply {
             textSize = 13f
             setTextColor(0xFFF5F2EA.toInt())
-            background = roundedBg(0xAA000000, 14f)
+            background = roundedBg(0xAA000000.toInt(), 14f)
             setPadding(dp(16), dp(10), dp(16), dp(10))
             gravity = Gravity.CENTER
             visibility = View.GONE
@@ -461,7 +464,7 @@ class MainActivity : AppCompatActivity() {
         galleryThumb = ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(54), dp(54))
             scaleType = ImageView.ScaleType.CENTER_CROP
-            background = roundedBg(0xFF1A1A1E, 12f)
+            background = roundedBg(0xFF1A1A1E.toInt(), 12f)
             if (Build.VERSION.SDK_INT >= 31) clipToOutline = true
             isClickable = true
             setOnClickListener {
@@ -648,7 +651,7 @@ class MainActivity : AppCompatActivity() {
                 val provider = future.get()
                 cameraProvider = provider
                 allLenses = CameraCapabilities.probe(this)
-                val xIds = provider.availableCameraInfos.map { it.cameraId }.toSet()
+                val xIds = provider.availableCameraInfos.map { it.getCameraId() }.toSet()
                 var pool = allLenses.filter { it.cameraId in xIds }
                 if (pool.isEmpty()) pool = allLenses
                 val physical = pool.filter { !it.isLogical }
@@ -694,7 +697,7 @@ class MainActivity : AppCompatActivity() {
         val previewBuilder = Preview.Builder()
         val captureBuilder = ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
-            .setJpegCompressionQuality(95)
+            .setJpegQuality(95)
 
         // Capture resolution strategy per mode.
         val targetSize: Size? = when (mode) {
@@ -728,7 +731,7 @@ class MainActivity : AppCompatActivity() {
         currentRawFormat = null
         rawReason = ""
         if (mode == Mode.PRO && manual.rawEnabled) {
-            val info = provider.availableCameraInfos.firstOrNull { it.cameraId == lens.cameraId }
+            val info = provider.availableCameraInfos.firstOrNull { it.getCameraId() == lens.cameraId }
             if (info == null) {
                 rawReason = "camera info unavailable"
             } else {
@@ -772,7 +775,7 @@ class MainActivity : AppCompatActivity() {
         analysisUseCase.setAnalyzer(analysisExecutor, ImageAnalysis.Analyzer { image -> analyzeFrame(image) })
 
         val recorder = Recorder.Builder()
-            .setQualitySelector(QualitySelector.from(Quality.HIGHEST_AVAILABLE))
+            .setQualitySelector(QualitySelector.from(Quality.UHD))
             .build()
         val videoUseCase = VideoCapture.withOutput(recorder).build()
 
@@ -785,11 +788,14 @@ class MainActivity : AppCompatActivity() {
             applyInteropTo(captureBuilder)
         }
 
-        val hasXInfo = provider.availableCameraInfos.any { it.cameraId == lens.cameraId }
+        val hasXInfo = provider.availableCameraInfos.any { it.getCameraId() == lens.cameraId }
+        val lensCameraFilter = object : CameraFilter {
+            override fun filter(cameraInfos: MutableList<CameraInfo>): MutableList<CameraInfo> {
+                return cameraInfos.filter { it.getCameraId() == lens.cameraId }.toMutableList()
+            }
+        }
         val selector = if (hasXInfo) {
-            CameraSelector.Builder()
-                .addCameraFilter { infos -> infos.filter { it.cameraId == lens.cameraId } }
-                .build()
+            CameraSelector.Builder().addCameraFilter(lensCameraFilter).build()
         } else {
             CameraSelector.Builder()
                 .requireLensFacing(
@@ -798,20 +804,25 @@ class MainActivity : AppCompatActivity() {
                 .build()
         }
 
+        val previewUseCase = previewBuilder.build()
+        previewUseCase.setSurfaceProvider(previewView.surfaceProvider)
+        val captureUseCase = captureBuilder.build()
+
         try {
             provider.unbindAll()
             val bound = provider.bindToLifecycle(
-                this, selector, previewBuilder.build(), captureBuilder.build(),
+                this, selector, previewUseCase, captureUseCase,
                 analysisUseCase, videoUseCase
             )
-            onBound(bound, videoUseCase)
+            onBound(bound, videoUseCase, captureUseCase)
         } catch (e: Exception) {
             Log.e("AETHER", "Full bind failed, retrying minimal", e)
             try {
                 provider.unbindAll()
+                manual.rawEnabled = false
                 val plainCapture = ImageCapture.Builder()
                     .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
-                    .setJpegCompressionQuality(95)
+                    .setJpegQuality(95)
                     .setTargetRotation(rotation)
                     .build()
                 val plainVideo = VideoCapture.withOutput(
@@ -819,8 +830,10 @@ class MainActivity : AppCompatActivity() {
                         .setQualitySelector(QualitySelector.from(Quality.FHD))
                         .build()
                 ).build()
+                val preview2 = Preview.Builder().setTargetRotation(rotation).build()
+                preview2.setSurfaceProvider(previewView.surfaceProvider)
                 val bound = provider.bindToLifecycle(
-                    this, selector, previewBuilder.build(), plainCapture,
+                    this, selector, preview2, plainCapture,
                     analysisUseCase, plainVideo
                 )
                 currentRawFormat = null
@@ -876,15 +889,11 @@ class MainActivity : AppCompatActivity() {
     private fun onBound(
         bound: Camera,
         video: VideoCapture<Recorder>,
-        captureOverride: ImageCapture? = null
+        capture: ImageCapture
     ) {
         camera = bound
         videoCapture = video
-        imageCapture = captureOverride ?: boundCameraCapture()
-        // Rebuild preview surface binding through latest preview use case:
-        // (CameraX keeps the Preview instance internal to bind call above,
-        //  so rebind surface via the bound camera's preview is not exposed;
-        //  instead the Preview was built without surface — set it now.)
+        imageCapture = capture
         bound.cameraInfo.zoomState.observe(this) { zs ->
             minZoomRatio = zs.minZoomRatio
             maxZoomRatio = zs.maxZoomRatio
@@ -1547,8 +1556,19 @@ class MainActivity : AppCompatActivity() {
             toast("Could not create output file")
             return
         }
-        val rawOpts = ImageCapture.OutputFileOptions.Builder(dngUri).build()
-        val jpegOpts = jpegUri?.let { ImageCapture.OutputFileOptions.Builder(it).build() }
+        val rawStream = try { resolver.openOutputStream(dngUri, "w") } catch (e: Exception) { null }
+        val jpegStream = jpegUri?.let {
+            try { resolver.openOutputStream(it, "w") } catch (e: Exception) { null }
+        }
+        if (rawStream == null || (dual && jpegStream == null)) {
+            busy = false
+            hideProcessing()
+            toast("Could not open output stream")
+            return
+        }
+        val rawOpts = ImageCapture.OutputFileOptions.Builder(rawStream).build()
+        val jpegOpts: ImageCapture.OutputFileOptions? =
+            jpegStream?.let { ImageCapture.OutputFileOptions.Builder(it).build() }
         var doneCount = 0
         val expected = if (dual) 2 else 1
         val callback = object : ImageCapture.OnImageSavedCallback {
@@ -1557,6 +1577,8 @@ class MainActivity : AppCompatActivity() {
                 if (saved != null) MediaSaver.publish(resolver, saved)
                 doneCount++
                 if (doneCount >= expected) {
+                    MediaSaver.publish(resolver, dngUri)
+                    jpegUri?.let { MediaSaver.publish(resolver, it) }
                     processingExecutor.execute {
                         if (dual && jpegUri != null) {
                             MediaSaver.writeExif(
@@ -1646,21 +1668,21 @@ class MainActivity : AppCompatActivity() {
                     timerHandler.removeCallbacks(timerRunnable)
                     timerHandler.post(timerRunnable)
                 }
-                is VideoRecordEvent.Status -> {
-                    val secs = event.recordingStatistics.recordedDurationNanos / 1_000_000_000L
-                    statusText.text = "REC ${secs / 60}:${String.format(Locale.US, "%02d", secs % 60)}"
-                }
                 is VideoRecordEvent.Finalize -> {
                     timerHandler.removeCallbacks(timerRunnable)
                     recording = null
                     shutterButton.text = "●"
                     shutterButton.setTextColor(0xFFF5F2EA.toInt())
-                    if (!event.hasError) {
+                    if (!event.hasError()) {
                         val uri = event.outputResults.outputUri
                         refreshThumb(uri)
                         toast("Video saved")
                     } else {
-                        toast("Video failed: ${event.error?.message}")
+                        val causeMsg = event.cause?.message
+                        toast(
+                            if (causeMsg != null) "Video failed (code ${event.error}): $causeMsg"
+                            else "Video failed (code ${event.error})"
+                        )
                     }
                     updateStatusLine()
                 }
@@ -1824,19 +1846,5 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val REQUEST_PERMS = 7
-    }
-}
-effectiveMagnification() > 30f) parts += ">30× enhanced crop"
-        if (videoMode) parts += "VIDEO"
-        statusText.text = parts.joinToString(" · ")
-    }
-
-    private fun fmtMp(v: Double): String = String.format(Locale.US, "%.1f", v)
-
-    companion object {
-        private const val REQUEST_PERMS = 7
-    }
-}
-ST_PERMS = 7
     }
 }

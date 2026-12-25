@@ -145,7 +145,7 @@ object MediaSaver {
         // ExifInterface user comment is best kept ASCII on some devices.
         tags[ExifInterface.TAG_USER_COMMENT] = userComment.take(240)
         if (iso != null) {
-            tags[ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY] = iso.toString()
+            tags["PhotographicSensitivity"] = iso.toString()
             tags[ExifInterface.TAG_ISO_SPEED_RATINGS] = iso.toString()
         }
         if (exposureSeconds != null && exposureSeconds > 0) {
